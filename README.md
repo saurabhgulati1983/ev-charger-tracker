@@ -112,23 +112,77 @@ GitHub Actions needs write permission to commit updated CSV logs back to your re
 
 ---
 
-## 👥 Sharing With Friends / Tracking Other Stations
+## 🔗 How to Change or Update the Tracked Charger Link
 
-This project is completely modular:
+You can easily change the tracked EV charging station to **any charger in India** without touching a single line of Python code!
 
-### How a Friend Can Deploy It:
-1. Click **Fork** on this repository.
-2. In their fork, go to the **Actions** tab and click **"I understand my workflows, go ahead and enable them"**.
-3. Enable **Read and write permissions** under **Settings** > **Actions** > **General**.
-4. Add their own `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` under **Settings** > **Secrets**.
+### Step 1: Copy the New Station Link from Statiq
+1. Open [statiq.in](https://www.statiq.in) in your browser.
+2. Search and click on any EV charging station you want to monitor.
+3. Copy the full link from your browser's address bar.
+   - *Example:* `https://www.statiq.in/uk-rudrapur-hotel-rudra-continental-ev-charging-station-id-8632?longLat=79.389541,28.975838`
 
-### How to Track a Different Charging Station:
-If you or a friend want to track a different Statiq station:
-1. Go to **Settings** > **Secrets and variables** > **Actions** > **Variables** tab.
-2. Click **New repository variable**.
-3. Name: `STATIQ_URL`
-4. Value: The web link of any Statiq charging station (e.g., `https://www.statiq.in/...`).
-5. No code edits required! The tracker will automatically scrape and report that station.
+### Step 2: Set the Variable in GitHub
+1. Open your repository on GitHub.
+2. Click **Settings** (top navigation tab).
+3. In the left sidebar, click **Secrets and variables** > **Actions**.
+4. Click on the **Variables** tab (located next to *Secrets*).
+5. Click **New repository variable** (or edit `STATIQ_URL` if it already exists):
+   - **Name:** `STATIQ_URL`
+   - **Value:** Paste the full station link you copied from Statiq.
+6. Click **Add variable** (or **Update**).
+
+**That's it!** On the very next scheduled run (or when you click **Run workflow**), the tracker will automatically start monitoring the new charging station, recording its connectors, power rating, and live availability.
+
+*(Alternative: You can also change the default station permanently in the code by updating `DEFAULT_URL` on line 20 of `tracker.py`).*
+
+---
+
+## 👥 How to Share This Tracker With Friends (Step-by-Step)
+
+If a friend or colleague wants to use this tracker for their own car or city with their own Telegram alerts, they can set it up in **under 3 minutes**:
+
+### 1. Send Them Your Repository Link
+Send your friend the link to your GitHub repo:
+`https://github.com/saurabhgulati1983/ev-charger-tracker`
+
+### 2. Friend Steps to Deploy (Share this checklist with them):
+
+- [ ] **Step A: Fork the Repo**
+  - Click the **Fork** button in the top-right corner of the page.
+  - Leave the settings as default and click **Create fork**.
+
+- [ ] **Step B: Enable GitHub Actions**
+  - *By default, GitHub pauses automated workflows on newly forked repositories.*
+  - In their forked repo, click on the **Actions** tab.
+  - Click the green button: **"I understand my workflows, go ahead and enable them"**.
+
+- [ ] **Step C: Enable Write Permissions**
+  - Go to **Settings** > **Actions** > **General**.
+  - Scroll down to **Workflow permissions**.
+  - Select **"Read and write permissions"** and click **Save**.
+  *(This is required so GitHub Actions can commit the updated CSV log back to their repo).*
+
+- [ ] **Step D: Create Their Telegram Bot & Get IDs**
+  - Open Telegram and message [@BotFather](https://t.me/BotFather) $\rightarrow$ send `/newbot` $\rightarrow$ copy the **Bot Token**.
+  - Message [@userinfobot](https://t.me/userinfobot) on Telegram $\rightarrow$ copy their numerical **Chat ID**.
+  - **Important:** Search for their new bot in Telegram and tap **Start** (or send `/start` or `hi`) so the bot has permission to message them.
+
+- [ ] **Step E: Add Telegram Secrets to Their Fork**
+  - In their forked repo, go to **Settings** > **Secrets and variables** > **Actions**.
+  - Under the **Secrets** tab, click **New repository secret**:
+    - Name: `TELEGRAM_BOT_TOKEN` | Value: *(their bot token)*
+  - Click **New repository secret** again:
+    - Name: `TELEGRAM_CHAT_ID` | Value: *(their chat ID)*
+
+- [ ] **Step F: (Optional) Set Their Own Station Link**
+  - If they want to track a different station in their city, go to **Settings** > **Secrets and variables** > **Actions** > **Variables** tab.
+  - Click **New repository variable**:
+    - Name: `STATIQ_URL` | Value: *(their Statiq charger link)*
+
+- [ ] **Step G: Test It!**
+  - Go to the **Actions** tab $\rightarrow$ click **EV Charger Status Tracker** $\rightarrow$ click **Run workflow** $\rightarrow$ **Run workflow**.
+  - They will instantly receive their first status update on Telegram!
 
 ---
 

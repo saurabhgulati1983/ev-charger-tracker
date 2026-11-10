@@ -18,7 +18,7 @@ from datetime import datetime, timezone, timedelta
 
 # Configuration
 DEFAULT_URL = "https://www.statiq.in/uk-rudrapur-hotel-rudra-continental-ev-charging-station-id-8632?longLat=79.389541,28.975838"
-URL = os.getenv("STATIQ_URL", DEFAULT_URL)
+URL = os.getenv("STATIQ_URL", "").strip() or DEFAULT_URL
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
