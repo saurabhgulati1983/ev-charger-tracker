@@ -29,7 +29,6 @@ STATE_FILE = os.getenv("STATE_PATH", os.path.join(DATA_DIR, "last_state.json"))
 # Telegram settings
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
-# NOTIFY_MODE: "CHANGE_ONLY" (alerts when status changes) or "ALWAYS" (every 15 mins)
 NOTIFY_MODE = os.getenv("NOTIFY_MODE", "CHANGE_ONLY").upper()
 
 # Timezone: IST (UTC+5:30)
@@ -63,7 +62,6 @@ def fetch_html(url: str, retries: int = 3, timeout: int = 20) -> str:
 
 def parse_charger_data(html: str) -> dict:
     """Extract charger & connector details from Next.js RSC payload."""
-    # Find plugin_details JSON payload
     plugin_match = re.search(r'\\\"plugin_details\\\":\s*(\[.*?\])\s*,\s*\\\"review_stats\\\"', html)
     if not plugin_match:
         plugin_match = re.search(r'\"plugin_details\":\s*(\[.*?\])\s*,\s*\"review_stats\"', html)
@@ -74,7 +72,6 @@ def parse_charger_data(html: str) -> dict:
     raw_json = plugin_match.group(1).replace(r'\"', '"').replace(r'\/', '/')
     plugins = json.loads(raw_json)
 
-    # Station name & ID extraction
     name_match = re.search(r'\\\"station_name\\\":\\\"(.*?)\\\"', html)
     station_name = name_match.group(1) if name_match else "UK | Rudrapur | Hotel Rudra Continental"
 
@@ -166,53 +163,56 @@ def save_to_csv(record: dict, csv_path: str):
 
 def save_to_sqlite(record: dict, db_path: str):
     """Save record into SQLite database."""
-    os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
-    conn = sqlite3.connect(db_path)
-    cursor = conn.cursor()
+    try:
+        os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
+        conn = sqlite3.connect(db_path)
+        cursor = conn.cursor()
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS charger_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            timestamp_utc TEXT,
-            timestamp_ist TEXT,
-            station_id TEXT,
-            station_name TEXT,
-            charger_name TEXT,
-            power_kw REAL,
-            charger_type TEXT,
-            connector_1_id TEXT,
-            connector_1_type TEXT,
-            connector_1_status TEXT,
-            connector_1_available INTEGER,
-            connector_1_message TEXT,
-            connector_2_id TEXT,
-            connector_2_type TEXT,
-            connector_2_status TEXT,
-            connector_2_available INTEGER,
-            connector_2_message TEXT,
-            last_used_on TEXT
-        )
-    """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS charger_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp_utc TEXT,
+                timestamp_ist TEXT,
+                station_id TEXT,
+                station_name TEXT,
+                charger_name TEXT,
+                power_kw REAL,
+                charger_type TEXT,
+                connector_1_id TEXT,
+                connector_1_type TEXT,
+                connector_1_status TEXT,
+                connector_1_available INTEGER,
+                connector_1_message TEXT,
+                connector_2_id TEXT,
+                connector_2_type TEXT,
+                connector_2_status TEXT,
+                connector_2_available INTEGER,
+                connector_2_message TEXT,
+                last_used_on TEXT
+            )
+        """)
 
-    cursor.execute("""
-        INSERT INTO charger_logs (
-            timestamp_utc, timestamp_ist, station_id, station_name, charger_name,
-            power_kw, charger_type,
-            connector_1_id, connector_1_type, connector_1_status, connector_1_available, connector_1_message,
-            connector_2_id, connector_2_type, connector_2_status, connector_2_available, connector_2_message,
-            last_used_on
-        ) VALUES (
-            :timestamp_utc, :timestamp_ist, :station_id, :station_name, :charger_name,
-            :power_kw, :charger_type,
-            :connector_1_id, :connector_1_type, :connector_1_status, :connector_1_available, :connector_1_message,
-            :connector_2_id, :connector_2_type, :connector_2_status, :connector_2_available, :connector_2_message,
-            :last_used_on
-        )
-    """, record)
+        cursor.execute("""
+            INSERT INTO charger_logs (
+                timestamp_utc, timestamp_ist, station_id, station_name, charger_name,
+                power_kw, charger_type,
+                connector_1_id, connector_1_type, connector_1_status, connector_1_available, connector_1_message,
+                connector_2_id, connector_2_type, connector_2_status, connector_2_available, connector_2_message,
+                last_used_on
+            ) VALUES (
+                :timestamp_utc, :timestamp_ist, :station_id, :station_name, :charger_name,
+                :power_kw, :charger_type,
+                :connector_1_id, :connector_1_type, :connector_1_status, :connector_1_available, :connector_1_message,
+                :connector_2_id, :connector_2_type, :connector_2_status, :connector_2_available, :connector_2_message,
+                :last_used_on
+            )
+        """, record)
 
-    conn.commit()
-    conn.close()
-    print(f"Recorded into SQLite DB: {db_path}")
+        conn.commit()
+        conn.close()
+        print(f"Recorded into SQLite DB: {db_path}")
+    except Exception as e:
+        print(f"Notice: SQLite DB write skipped/warning: {e}")
 
 
 def get_status_badge(status: str, available: bool) -> str:
@@ -250,7 +250,6 @@ def check_and_update_state(record: dict, state_file: str) -> tuple[bool, dict]:
 
     has_changed = (c1_curr != c1_prev) or (c2_curr != c2_prev)
 
-    # Save current state
     new_state = {
         "timestamp_ist": record["timestamp_ist"],
         "connector_1_status": c1_curr,
@@ -264,11 +263,14 @@ def check_and_update_state(record: dict, state_file: str) -> tuple[bool, dict]:
     return has_changed, last_state
 
 
-def send_telegram_message(token: str, chat_id: str, text: str):
-    """Send alert via Telegram Bot API."""
-    if not token or not chat_id:
-        print("Telegram token or chat_id not set; skipping notification.")
-        return
+def send_telegram_message(token: str, chat_id: str, text: str) -> bool:
+    """Send alert via Telegram Bot API with detailed diagnostics."""
+    if not token:
+        print("⚠️ TELEGRAM_BOT_TOKEN is empty! Please check GitHub Secrets.")
+        return False
+    if not chat_id:
+        print("⚠️ TELEGRAM_CHAT_ID is empty! Please check GitHub Secrets.")
+        return False
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     payload = json.dumps({
@@ -285,9 +287,19 @@ def send_telegram_message(token: str, chat_id: str, text: str):
     )
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
-            print("Telegram notification sent successfully.")
+            print(f"✅ Telegram notification sent successfully to chat_id={chat_id}!")
+            return True
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="ignore")
+        print(f"❌ Telegram API HTTP Error {e.code}: {err_body}")
+        if e.code == 403:
+            print("💡 TIP: If you see 'bot can't initiate conversation', open your bot in Telegram and tap /start first!")
+        elif e.code == 400:
+            print("💡 TIP: Verify your TELEGRAM_CHAT_ID is correct (numeric ID from @userinfobot).")
+        return False
     except Exception as e:
-        print(f"Error sending Telegram notification: {e}")
+        print(f"❌ Error sending Telegram notification: {e}")
+        return False
 
 
 def format_telegram_alert(record: dict, is_status_change: bool, prev_state: dict) -> str:
@@ -342,11 +354,19 @@ def main():
         has_changed, prev_state = check_and_update_state(record, STATE_FILE)
 
         # 4. Handle Telegram Notifications
+        # If manually triggered via GitHub Actions 'Run workflow' or FORCE_NOTIFY, ALWAYS send!
+        is_manual_trigger = (
+            os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
+            or os.getenv("FORCE_NOTIFY") == "1"
+        )
+
         should_notify = False
-        if NOTIFY_MODE == "ALWAYS":
+        if is_manual_trigger:
+            print("Manual workflow run detected (workflow_dispatch): forcing Telegram alert.")
+            should_notify = True
+        elif NOTIFY_MODE == "ALWAYS":
             should_notify = True
         elif NOTIFY_MODE == "CHANGE_ONLY":
-            # If prev_state is empty (first run ever), send an initial confirmation
             if not prev_state:
                 print("First run: sending initial status message.")
                 should_notify = True
