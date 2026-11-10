@@ -2,8 +2,8 @@ name: EV Charger Status Tracker
 
 on:
   schedule:
-    # Run every 15 minutes
-    - cron: '*/15 * * * *'
+    # Run every 15 minutes, offset by 7 minutes to avoid GitHub's peak traffic congestion (:00, :15, :30, :45)
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
