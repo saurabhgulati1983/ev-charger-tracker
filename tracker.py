@@ -29,7 +29,7 @@ STATE_FILE = os.getenv("STATE_PATH", os.path.join(DATA_DIR, "last_state.json"))
 # Telegram settings
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
-NOTIFY_MODE = os.getenv("NOTIFY_MODE", "ALWAYS").upper()
+NOTIFY_MODE = os.getenv("NOTIFY_MODE", "CHANGE_ONLY").upper()
 
 # Timezone: IST (UTC+5:30)
 IST_OFFSET = timedelta(hours=5, minutes=30)
