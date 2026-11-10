@@ -186,25 +186,79 @@ Send your friend the link to your GitHub repo:
 
 ---
 
-## 💡 Best Practices & FAQ
+## 💡 Troubleshooting & FAQ
 
-### Is it completely free?
-**Yes.** As long as your repository is set to **Public**, GitHub Actions provides **unlimited free minutes** forever. Your Telegram tokens in GitHub Secrets remain completely encrypted and hidden from the public.
+### ❓ Why am I not getting automated Telegram messages every 15 minutes?
 
-*(Note: On Private repositories, GitHub Free accounts are limited to 2,000 CI minutes/month, and GitHub's scheduler may deprioritize cron execution).*
+If clicking **Run workflow** manually sends a message, but the automatic 15-minute timer never runs, check these two common causes:
 
-### What happens if the status does not change?
-The tracker will still fetch data every 15 minutes and append a new line to `data/ev_charger_status.csv`. But it will skip sending a duplicate Telegram message so your phone isn't constantly buzzing.
+#### 1. Your Repository is Set to "Private" (Most Common Cause)
+On GitHub's Free tier, **scheduled (`cron`) workflows on Private repositories are heavily throttled or suppressed** by GitHub's scheduler to save account minutes. 
 
-### How do I run it locally?
+**How to Fix (Choose Option A or B):**
+
+* **Option A: Make the Repo Public (Recommended — 30 Seconds):**
+  1. Go to your repo: **Settings** > scroll down to **Danger Zone**.
+  2. Next to *Change repository visibility*, click **Change visibility** $\rightarrow$ select **Make public**.
+  3. Confirm your repo name.
+  > [!NOTE]
+  > **Are your secrets safe in a Public repo?** **YES!** Your `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are stored in GitHub Secrets. Secrets are permanently encrypted and hidden from the public; nobody can view them. Public repos get **unlimited free Actions minutes** and top scheduling priority.
+
+* **Option B: Keep It Private & Use a Free External Scheduler (cron-job.org):**
+  If you must keep the repository private, bypass GitHub's cron throttling with [cron-job.org](https://cron-job.org) (100% free):
+  1. Create a free account on **[cron-job.org](https://cron-job.org)**.
+  2. Create a new cron job running every 15 minutes.
+  3. Configure the webhook request:
+     - **URL:** `https://api.github.com/repos/<YOUR_USERNAME>/<YOUR_REPO_NAME>/actions/workflows/tracker.yml/dispatches`
+     - **HTTP Method:** `POST`
+     - **HTTP Headers:**
+       - `Authorization`: `Bearer <YOUR_GITHUB_PERSONAL_ACCESS_TOKEN>`
+       - `Accept`: `application/vnd.github.v3+json`
+       - `User-Agent`: `EV-Tracker`
+     - **Request Body (JSON):** `{"ref": "main"}`
+  4. This triggers the GitHub Action externally on the exact second every 15 minutes!
+
+---
+
+#### 2. The Charger Status Hasn't Changed (`CHANGE_ONLY` Mode)
+By default, the tracker runs in **`CHANGE_ONLY`** mode:
+- It checks every 15 minutes and appends a row to `data/ev_charger_status.csv`.
+- However, if the charger is still in the same state (e.g. Connector 1 is still `Available` and Connector 2 is still `Charging`), it skips sending a duplicate Telegram alert to prevent alert fatigue.
+- **Want a message every 15 minutes regardless of change?**
+  Go to **Settings** > **Secrets and variables** > **Actions** > **Variables** tab $\rightarrow$ add a new variable: `NOTIFY_MODE` with value `ALWAYS`.
+
+---
+
+### ❓ What if Telegram returns "Error 403: bot can't initiate conversation"?
+Telegram has a strict anti-spam privacy policy: **a bot cannot message a user first**.
+- Search for your bot username in Telegram.
+- Click **Start** (or send `/start` or `hi`).
+- Once you send at least one message to the bot, it has permission to message you.
+
+---
+
+### ❓ Why does GitHub Actions fail to push data back to the repo?
+If the Action runs but fails at the *Commit and Push Updated Data* step with a permission error:
+1. Go to repository **Settings** > **Actions** > **General**.
+2. Scroll down to **Workflow permissions**.
+3. Select **"Read and write permissions"** and click **Save**.
+
+---
+
+### ❓ Is this completely free?
+**Yes.** In a Public repository, GitHub Actions is **100% free with unlimited minutes**. Telegram's Bot API is also 100% free with no subscription or credit card needed.
+
+---
+
+### ❓ How do I run it locally on my computer?
 ```bash
 # Windows PowerShell
-$env:TELEGRAM_BOT_TOKEN="your_token"
+$env:TELEGRAM_BOT_TOKEN="your_bot_token"
 $env:TELEGRAM_CHAT_ID="your_chat_id"
 python tracker.py
 
 # Linux / macOS / WSL
-export TELEGRAM_BOT_TOKEN="your_token"
+export TELEGRAM_BOT_TOKEN="your_bot_token"
 export TELEGRAM_CHAT_ID="your_chat_id"
 python3 tracker.py
 ```
