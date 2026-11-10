@@ -1,0 +1,3 @@
+# This tracker relies exclusively on Python standard library modules
+# (urllib, json, sqlite3, csv, re, datetime) for high speed and 0 installation overhead.
+# No third-party packages are required.
