@@ -1,7 +1,7 @@
 {
-  "timestamp_ist": "2026-11-11 13:50:56 IST",
-  "connector_1_status": "preparing",
+  "timestamp_ist": "2026-11-11 21:55:56 IST",
+  "connector_1_status": "available",
   "connector_1_available": true,
-  "connector_2_status": "charging",
-  "connector_2_available": false
+  "connector_2_status": "available",
+  "connector_2_available": true
 }
