@@ -138,15 +138,15 @@ You can easily change the tracked EV charging station to **any charger in India*
 
 ---
 
-## 👥 How to Share This Tracker With Friends (Step-by-Step)
+## 👥 How to Share This Tracker With Anyone (Step-by-Step)
 
-If a friend or colleague wants to use this tracker for their own car or city with their own Telegram alerts, they can set it up in **under 3 minutes**:
+If someone wants to use this tracker for their own car or city with their own Telegram alerts, they can set it up in **under 3 minutes**:
 
 ### 1. Send Them Your Repository Link
-Send your friend the link to your GitHub repo:
+Send them the link to your GitHub repo:
 `https://github.com/saurabhgulati1983/ev-charger-tracker`
 
-### 2. Friend Steps to Deploy (Share this checklist with them):
+### 2. Steps to Deploy (Share this checklist with them):
 
 - [ ] **Step A: Fork the Repo**
   - Click the **Fork** button in the top-right corner of the page.
