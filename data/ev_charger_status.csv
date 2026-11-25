@@ -57,3 +57,4 @@ timestamp_utc,timestamp_ist,station_id,station_name,charger_name,power_kw,charge
 2026-11-24 16:30:47Z,2026-11-24 22:00:47 IST,8632,UK | Rudrapur | Hotel Rudra Continental,TCZ UK | Rudrapur | Hotel Rudra Continental 1,120,DC,16348,CCS-2,available,True,Faulted,16349,CCS-2,available,True,Faulted,24/11/2026
 2026-11-25 01:02:37Z,2026-11-25 06:32:37 IST,8632,UK | Rudrapur | Hotel Rudra Continental,TCZ UK | Rudrapur | Hotel Rudra Continental 1,120,DC,16348,CCS-2,available,True,Faulted,16349,CCS-2,available,True,Faulted,24/11/2026
 2026-11-25 09:46:45Z,2026-11-25 15:16:45 IST,8632,UK | Rudrapur | Hotel Rudra Continental,TCZ UK | Rudrapur | Hotel Rudra Continental 1,120,DC,16348,CCS-2,available,True,Faulted,16349,CCS-2,charging,False,Charging,25/11/2026
+2026-11-25 19:37:57Z,2026-11-26 01:07:57 IST,8632,UK | Rudrapur | Hotel Rudra Continental,TCZ UK | Rudrapur | Hotel Rudra Continental 1,120,DC,16348,CCS-2,available,True,Faulted,16349,CCS-2,available,True,Faulted,25/11/2026
