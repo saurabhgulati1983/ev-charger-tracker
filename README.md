@@ -1,6 +1,6 @@
 # ⚡ Statiq EV Charger Status Tracker
 
-Automated status tracker for the **TCZ UK | Rudrapur** EV Charging Station ([Hotel Rudra Continental, Station ID: 8632](https://www.statiq.in/uk-rudrapur-hotel-rudra-continental-ev-charging-station-id-8632?longLat=79.389541,28.975838)).
+Automated status tracker for the **TCZ UK | Haldwani** EV Charging Station ([Fortune Walkway Mall, Station ID: 8544](https://www.statiq.in/uk-haldwani-fortune-walkway-mall-ev-charging-station-id-8544?longLat=79.535851,29.245348)).
 
 Runs every **15 minutes** in the cloud via **GitHub Actions** (triggered via `workflow_dispatch` from an external cron service), automatically logs Connector 1 & Connector 2 status into a persistent CSV ledger, and sends an update to **Telegram**.
 

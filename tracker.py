@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Statiq EV Charger Tracker
-Tracks live status of Connector 1 and Connector 2 for TCZ UK | Rudrapur
-(Hotel Rudra Continental, Station ID: 8632) every 15 minutes.
+Tracks live status of Connector 1 and Connector 2 for TCZ UK | Haldwani
+(Fortune Walkway Mall, Station ID: 8544) every 15 minutes.
 Logs to CSV, SQLite, and sends Telegram alerts.
 """
 
@@ -17,7 +17,7 @@ import urllib.error
 from datetime import datetime, timezone, timedelta
 
 # Configuration
-DEFAULT_URL = "https://www.statiq.in/uk-rudrapur-hotel-rudra-continental-ev-charging-station-id-8632?longLat=79.389541,28.975838"
+DEFAULT_URL = "https://www.statiq.in/uk-haldwani-fortune-walkway-mall-ev-charging-station-id-8544?longLat=79.535851,29.245348"
 URL = os.getenv("STATIQ_URL", "").strip() or DEFAULT_URL
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
