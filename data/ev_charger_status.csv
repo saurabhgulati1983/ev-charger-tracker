@@ -79,3 +79,4 @@ timestamp_utc,timestamp_ist,station_id,station_name,charger_name,power_kw,charge
 2026-12-01 16:09:00Z,2026-12-01 21:39:00 IST,8632,UK | Rudrapur | Hotel Rudra Continental,TCZ UK | Rudrapur | Hotel Rudra Continental 1,120,DC,16348,CCS-2,faulted,False,Faulted,16349,CCS-2,faulted,False,Faulted,01/12/2026
 2026-12-01 16:10:28Z,2026-12-01 21:40:28 IST,8632,UK | Rudrapur | Hotel Rudra Continental,TCZ UK | Rudrapur | Hotel Rudra Continental 1,120,DC,16348,CCS-2,faulted,False,Faulted,16349,CCS-2,faulted,False,Faulted,01/12/2026
 2026-12-01 16:15:53Z,2026-12-01 21:45:53 IST,8632,UK | Rudrapur | Hotel Rudra Continental,TCZ UK | Rudrapur | Hotel Rudra Continental 1,120,DC,16348,CCS-2,faulted,False,Faulted,16349,CCS-2,faulted,False,Faulted,01/12/2026
+2026-12-01 16:31:06Z,2026-12-01 22:01:06 IST,8544,UK | Haldwani | Fortune Walkway Mall,TCZ UK | Haldwani | Fortune Walkway Mall 1,120,DC,16167,CCS-2,available,True,Faulted,16168,CCS-2,available,True,Faulted,01/12/2026
