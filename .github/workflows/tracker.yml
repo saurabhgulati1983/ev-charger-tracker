@@ -1,9 +1,6 @@
 name: EV Charger Status Tracker
 
 on:
-  schedule:
-    # Run every 15 minutes, offset by 7 minutes to avoid GitHub's peak traffic congestion (:00, :15, :30, :45)
-    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,7 +30,7 @@ jobs:
           STATIQ_URL: ${{ vars.STATIQ_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          NOTIFY_MODE: ${{ vars.NOTIFY_MODE || 'CHANGE_ONLY' }}
+          NOTIFY_MODE: ${{ vars.NOTIFY_MODE || 'ALWAYS' }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: |
           python tracker.py

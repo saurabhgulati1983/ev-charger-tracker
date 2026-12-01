@@ -2,7 +2,7 @@
 
 Automated status tracker for the **TCZ UK | Rudrapur** EV Charging Station ([Hotel Rudra Continental, Station ID: 8632](https://www.statiq.in/uk-rudrapur-hotel-rudra-continental-ev-charging-station-id-8632?longLat=79.389541,28.975838)).
 
-Runs every **15 minutes** in the cloud via **GitHub Actions**, automatically logs Connector 1 & Connector 2 status into a persistent CSV ledger, and sends instant alerts to **Telegram** when the status changes.
+Runs every **15 minutes** in the cloud via **GitHub Actions** (triggered via `workflow_dispatch` from an external cron service), automatically logs Connector 1 & Connector 2 status into a persistent CSV ledger, and sends an update to **Telegram**.
 
 ---
 
@@ -12,10 +12,10 @@ Runs every **15 minutes** in the cloud via **GitHub Actions**, automatically log
 - **Dual-Connector Real-Time Tracking:** Tracks live state for both connectors (`available` 🟢, `charging` ⚡, `finishing` 🟡, `faulted` 🔴).
 - **Persistent Version-Controlled CSV Ledger:** Every run appends timestamped data to `data/ev_charger_status.csv` and auto-commits back to the repo.
 - **Smart Telegram Notifications:**
-  - **`CHANGE_ONLY` (Default):** Sends an alert only when a connector status actually changes (e.g. from Available $\leftrightarrow$ Charging), avoiding alert fatigue.
-  - **Manual Test Override:** Clicking **"Run workflow"** on GitHub always forces an instant Telegram message so you can test on demand.
-  - **`ALWAYS` Mode (Optional):** Can be configured to notify on every 15-minute interval if preferred.
-- **Congestion-Proof Scheduling:** Uses an offset schedule (`7, 22, 37, 52 * * * *`) to bypass GitHub's peak traffic queue at `:00, :15, :30, :45`.
+  - **`ALWAYS` (Default):** Sends a Telegram status alert on every 15-minute run (highlighting status changes when they occur).
+  - **Manual / API Dispatch:** Triggering via **"Run workflow"** or the `workflow_dispatch` API always sends an immediate Telegram message.
+  - **`CHANGE_ONLY` Mode (Optional):** Can be configured via `NOTIFY_MODE=CHANGE_ONLY` for non-dispatch runs if you only want alerts on status transitions.
+- **External Cron Trigger (`workflow_dispatch`):** Uses `workflow_dispatch` instead of GitHub's native `schedule` cron queue so an external scheduler (such as `cron-job.org` or Upstash QStash) triggers runs immediately every 15 minutes.
 - **Modular & Portable:** Track *any* other Statiq charging station simply by setting a `STATIQ_URL` repository variable.
 - **Zero Third-Party Python Dependencies:** Built entirely with Python 3 standard library modules (`urllib`, `re`, `json`, `csv`, `sqlite3`). Runs in under 5 seconds.
 
@@ -45,7 +45,7 @@ Previous: C1: available | C2: charging
 ev-charger-tracker/
 ├── .github/
 │   └── workflows/
-│       └── tracker.yml          # GitHub Actions 15-minute cron workflow
+│       └── tracker.yml          # GitHub Actions workflow_dispatch workflow
 ├── data/
 │   ├── ev_charger_status.csv    # Permanent 15-min CSV log (tracked in Git)
 │   ├── ev_charger_status.db     # SQLite database (generated for local queries)
@@ -192,40 +192,26 @@ Send them the link to your GitHub repo:
 
 If clicking **Run workflow** manually sends a message, but the automatic 15-minute timer never runs, check these two common causes:
 
-#### 1. Your Repository is Set to "Private" (Most Common Cause)
-On GitHub's Free tier, **scheduled (`cron`) workflows on Private repositories are heavily throttled or suppressed** by GitHub's scheduler to save account minutes. 
-
-**How to Fix (Choose Option A or B):**
-
-* **Option A: Make the Repo Public (Recommended — 30 Seconds):**
-  1. Go to your repo: **Settings** > scroll down to **Danger Zone**.
-  2. Next to *Change repository visibility*, click **Change visibility** $\rightarrow$ select **Make public**.
-  3. Confirm your repo name.
-  > [!NOTE]
-  > **Are your secrets safe in a Public repo?** **YES!** Your `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are stored in GitHub Secrets. Secrets are permanently encrypted and hidden from the public; nobody can view them. Public repos get **unlimited free Actions minutes** and top scheduling priority.
-
-* **Option B: Keep It Private & Use a Free External Scheduler (cron-job.org):**
-  If you must keep the repository private, bypass GitHub's cron throttling with [cron-job.org](https://cron-job.org) (100% free):
-  1. Create a free account on **[cron-job.org](https://cron-job.org)**.
-  2. Create a new cron job running every 15 minutes.
-  3. Configure the webhook request:
-     - **URL:** `https://api.github.com/repos/<YOUR_USERNAME>/<YOUR_REPO_NAME>/actions/workflows/tracker.yml/dispatches`
-     - **HTTP Method:** `POST`
-     - **HTTP Headers:**
-       - `Authorization`: `Bearer <YOUR_GITHUB_PERSONAL_ACCESS_TOKEN>`
-       - `Accept`: `application/vnd.github.v3+json`
-       - `User-Agent`: `EV-Tracker`
-     - **Request Body (JSON):** `{"ref": "main"}`
-  4. This triggers the GitHub Action externally on the exact second every 15 minutes!
+#### 1. External Cron Service (`cron-job.org` or Upstash QStash) Setup
+Because GitHub's `schedule` cron queue can heavily delay or drop 15-minute jobs, the workflow uses `workflow_dispatch:` and is designed to be triggered externally every 15 minutes:
+1. Create a **GitHub Personal Access Token (PAT)** with **`actions:write`** permission (Fine-grained PAT scoped to this repo with **Actions: Read and write**).
+2. Create a free account on **[cron-job.org](https://cron-job.org)** or **Upstash QStash**.
+3. Schedule a job every 15 minutes (`*/15 * * * *`) to send:
+   - **URL:** `https://api.github.com/repos/<YOUR_USERNAME>/<YOUR_REPO_NAME>/actions/workflows/<WORKFLOW_ID>/dispatches` (e.g. `tracker.yml` or numeric workflow ID)
+   - **HTTP Method:** `POST`
+   - **HTTP Headers:**
+     - `Authorization`: `Bearer <YOUR_GITHUB_PERSONAL_ACCESS_TOKEN>`
+     - `Accept`: `application/vnd.github+json`
+     - `User-Agent`: `EV-Tracker`
+   - **Request Body (JSON):** `{"ref": "main"}`
+4. External triggers fire immediately without sitting in GitHub's low-priority cron queue!
 
 ---
 
-#### 2. The Charger Status Hasn't Changed (`CHANGE_ONLY` Mode)
-By default, the tracker runs in **`CHANGE_ONLY`** mode:
-- It checks every 15 minutes and appends a row to `data/ev_charger_status.csv`.
-- However, if the charger is still in the same state (e.g. Connector 1 is still `Available` and Connector 2 is still `Charging`), it skips sending a duplicate Telegram alert to prevent alert fatigue.
-- **Want a message every 15 minutes regardless of change?**
-  Go to **Settings** > **Secrets and variables** > **Actions** > **Variables** tab $\rightarrow$ add a new variable: `NOTIFY_MODE` with value `ALWAYS`.
+#### 2. Notification Mode (`ALWAYS` vs `CHANGE_ONLY`)
+By default, the tracker runs in **`ALWAYS`** mode (and `workflow_dispatch` also sends a Telegram alert on every run):
+- Every 15-minute run logs a row to `data/ev_charger_status.csv` and sends your current connector status to Telegram.
+- If you ever run it locally or outside `workflow_dispatch` and only want alerts on status transitions, set `NOTIFY_MODE` to `CHANGE_ONLY`.
 
 ---
 
