@@ -813,3 +813,4 @@ timestamp_utc,timestamp_ist,station_id,station_name,charger_name,power_kw,charge
 2026-12-09 08:15:58Z,2026-12-09 13:45:58 IST,8544,UK | Haldwani | Fortune Walkway Mall,TCZ UK | Haldwani | Fortune Walkway Mall 1,120,DC,16167,CCS-2,charging,False,Charging,16168,CCS-2,preparing,True,Faulted,09/12/2026
 2026-12-09 08:31:03Z,2026-12-09 14:01:03 IST,8544,UK | Haldwani | Fortune Walkway Mall,TCZ UK | Haldwani | Fortune Walkway Mall 1,120,DC,16167,CCS-2,charging,False,Charging,16168,CCS-2,charging,False,Charging,09/12/2026
 2026-12-09 08:45:43Z,2026-12-09 14:15:43 IST,8544,UK | Haldwani | Fortune Walkway Mall,TCZ UK | Haldwani | Fortune Walkway Mall 1,120,DC,16167,CCS-2,charging,False,Charging,16168,CCS-2,charging,False,Charging,09/12/2026
+2026-12-09 09:01:17Z,2026-12-09 14:31:17 IST,8544,UK | Haldwani | Fortune Walkway Mall,TCZ UK | Haldwani | Fortune Walkway Mall 1,120,DC,16167,CCS-2,charging,False,Charging,16168,CCS-2,available,True,Faulted,09/12/2026
