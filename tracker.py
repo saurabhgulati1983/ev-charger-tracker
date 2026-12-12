@@ -17,7 +17,10 @@ import urllib.error
 from datetime import datetime, timezone, timedelta
 
 # Configuration
-DEFAULT_URL = "https://www.statiq.in/uk-haldwani-fortune-walkway-mall-ev-charging-station-id-8544?longLat=79.535851,29.245348"
+#DEFAULT_URL = "https://www.statiq.in/uk-haldwani-fortune-walkway-mall-ev-charging-station-id-8544?longLat=79.535851,29.245348"
+DEFAULT_URL = "https://www.statiq.in/id-3ob5cv-hp-national-fuels-ev-charging-station-id-12786?longLat=79.522918,29.208959"
+
+
 URL = os.getenv("STATIQ_URL", "").strip() or DEFAULT_URL
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
