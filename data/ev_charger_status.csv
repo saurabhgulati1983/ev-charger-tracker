@@ -1114,3 +1114,4 @@ timestamp_utc,timestamp_ist,station_id,station_name,charger_name,power_kw,charge
 2026-12-12 12:45:50Z,2026-12-12 18:15:50 IST,8544,UK | Haldwani | Fortune Walkway Mall,TCZ UK | Haldwani | Fortune Walkway Mall 1,120,DC,16167,CCS-2,available,True,Faulted,16168,CCS-2,charging,False,Charging,12/12/2026
 2026-12-12 13:01:10Z,2026-12-12 18:31:10 IST,8544,UK | Haldwani | Fortune Walkway Mall,TCZ UK | Haldwani | Fortune Walkway Mall 1,120,DC,16167,CCS-2,available,True,Faulted,16168,CCS-2,charging,False,Charging,12/12/2026
 2026-12-12 13:15:44Z,2026-12-12 18:45:44 IST,12786,ID(3ob5cv)HP National fuels,HP National fuels,60,DC,27876,CCS-2,available,True,Faulted,27883,CCS-2,available,True,Faulted,12/12/2026
+2026-12-12 13:31:00Z,2026-12-12 19:01:00 IST,12786,ID(3ob5cv)HP National fuels,HP National fuels,60,DC,27876,CCS-2,available,True,Faulted,27883,CCS-2,available,True,Faulted,12/12/2026
