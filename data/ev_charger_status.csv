@@ -1417,3 +1417,4 @@ timestamp_utc,timestamp_ist,station_id,station_name,charger_name,power_kw,charge
 2026-12-15 16:31:03Z,2026-12-15 22:01:03 IST,12786,ID(3ob5cv)HP National fuels,HP National fuels,60,DC,27876,CCS-2,available,True,Faulted,27883,CCS-2,available,True,Faulted,15/12/2026
 2026-12-15 16:45:41Z,2026-12-15 22:15:41 IST,12786,ID(3ob5cv)HP National fuels,HP National fuels,60,DC,27876,CCS-2,available,True,Faulted,27883,CCS-2,available,True,Faulted,15/12/2026
 2026-12-15 17:01:18Z,2026-12-15 22:31:18 IST,12786,ID(3ob5cv)HP National fuels,HP National fuels,60,DC,27876,CCS-2,available,True,Faulted,27883,CCS-2,available,True,Faulted,15/12/2026
+2026-12-15 17:15:43Z,2026-12-15 22:45:43 IST,12786,ID(3ob5cv)HP National fuels,HP National fuels,60,DC,27876,CCS-2,available,True,Faulted,27883,CCS-2,available,True,Faulted,15/12/2026
